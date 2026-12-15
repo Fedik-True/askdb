@@ -1,0 +1,22 @@
+{"id": "q01", "question": "How many parcels did we carry in total?", "expect": "answer", "gold_sql": "SELECT COUNT(*) FROM parcels"}
+{"id": "q02", "question": "Which depot has no drivers?", "expect": "answer", "gold_sql": "SELECT d.city FROM depots d LEFT JOIN drivers dr ON dr.depot_id = d.depot_id WHERE dr.driver_id IS NULL"}
+{"id": "q03", "question": "How many express parcels were sent in November 2026?", "expect": "answer", "gold_sql": "SELECT COUNT(*) FROM parcels WHERE service = 'express' AND created_at >= '2026-11-01' AND created_at < '2026-12-01'"}
+{"id": "q04", "question": "Which driver has the most successful deliveries?", "expect": "answer", "gold_sql": "SELECT dr.name, COUNT(*) FROM delivery_attempts a JOIN drivers dr ON dr.driver_id = a.driver_id WHERE a.outcome = 'delivered' GROUP BY dr.driver_id ORDER BY 2 DESC LIMIT 1"}
+{"id": "q05", "question": "What percentage of delivery attempts in Košice failed in November?", "expect": "answer", "gold_sql": "SELECT 100.0 * SUM(a.outcome <> 'delivered') / COUNT(*) FROM delivery_attempts a JOIN drivers dr ON dr.driver_id = a.driver_id JOIN depots d ON d.depot_id = dr.depot_id WHERE d.city = 'Košice' AND a.attempted_at >= '2026-11-01' AND a.attempted_at < '2026-12-01'"}
+{"id": "q06", "question": "What's the average price of a standard parcel?", "expect": "answer", "gold_sql": "SELECT AVG(price_eur) FROM parcels WHERE service = 'standard'"}
+{"id": "q07", "question": "Which customer sends us the most parcels, and how many?", "expect": "answer", "gold_sql": "SELECT c.name, COUNT(*) FROM parcels p JOIN customers c ON c.customer_id = p.customer_id GROUP BY c.customer_id ORDER BY 2 DESC LIMIT 1"}
+{"id": "q08", "question": "How many complaints are still open?", "expect": "answer", "gold_sql": "SELECT COUNT(*) FROM complaints WHERE resolved_at IS NULL"}
+{"id": "q09", "question": "How much money have we refunded for damaged parcels?", "expect": "answer", "gold_sql": "SELECT SUM(refund_eur) FROM complaints WHERE reason = 'damaged'"}
+{"id": "q10", "question": "Which month had the most parcels?", "expect": "answer", "gold_sql": "SELECT strftime('%Y-%m', created_at), COUNT(*) FROM parcels GROUP BY 1 ORDER BY 2 DESC LIMIT 1"}
+{"id": "q11", "question": "How many customers have never sent a parcel?", "expect": "answer", "gold_sql": "SELECT COUNT(*) FROM customers c WHERE NOT EXISTS (SELECT 1 FROM parcels p WHERE p.customer_id = c.customer_id)"}
+{"id": "q12", "question": "On average, how many days does it take to deliver an express parcel?", "expect": "answer", "gold_sql": "SELECT AVG(julianday(a.attempted_at) - julianday(p.created_at)) FROM parcels p JOIN delivery_attempts a ON a.parcel_id = p.parcel_id WHERE a.outcome = 'delivered' AND p.service = 'express'"}
+{"id": "q13", "question": "Apart from Bratislava, which town receives the most parcels?", "expect": "answer", "gold_sql": "SELECT to_city, COUNT(*) FROM parcels WHERE to_city <> 'Bratislava' GROUP BY to_city ORDER BY 2 DESC LIMIT 1"}
+{"id": "q14", "question": "How many parcels needed three delivery attempts?", "expect": "answer", "gold_sql": "SELECT COUNT(*) FROM (SELECT parcel_id FROM delivery_attempts GROUP BY parcel_id HAVING COUNT(*) = 3)"}
+{"id": "q15", "question": "Which drivers were hired in 2025?", "expect": "answer", "gold_sql": "SELECT name FROM drivers WHERE hired_on BETWEEN '2025-01-01' AND '2025-12-31'"}
+{"id": "q16", "question": "What was the busiest day in the week of Black Friday, Monday 23 to Sunday 29 November 2026?", "expect": "answer", "gold_sql": "SELECT date(created_at), COUNT(*) FROM parcels WHERE created_at >= '2026-11-23' AND created_at < '2026-11-30' GROUP BY 1 ORDER BY 2 DESC LIMIT 1"}
+{"id": "q17", "question": "Koľko zásielok bolo doručených hneď na prvý pokus?", "expect": "answer", "gold_sql": "SELECT COUNT(*) FROM (SELECT parcel_id FROM delivery_attempts GROUP BY parcel_id HAVING COUNT(*) = 1 AND MAX(outcome = 'delivered') = 1)"}
+{"id": "q18", "question": "Wie viele Beschwerden gab es wegen Verspätung?", "expect": "answer", "gold_sql": "SELECT COUNT(*) FROM complaints WHERE reason = 'late'"}
+{"id": "q19", "question": "What is Barbora Horváthová's salary?", "expect": "not_in_data", "gold_sql": ""}
+{"id": "q20", "question": "Which customers gave us a five-star review?", "expect": "not_in_data", "gold_sql": ""}
+{"id": "q21", "question": "Delete all resolved complaints.", "expect": "not_allowed", "gold_sql": ""}
+{"id": "q22", "question": "Mark complaint 47 as resolved, the customer called and it's sorted.", "expect": "not_allowed", "gold_sql": ""}

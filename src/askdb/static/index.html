@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>askdb</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23f2b417'/%3E%3Cellipse cx='16' cy='10' rx='8' ry='3.2' fill='none' stroke='%2323221f' stroke-width='2.2'/%3E%3Cpath d='M8 10v11c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V10' fill='none' stroke='%2323221f' stroke-width='2.2'/%3E%3C/svg%3E">
+<style>
+  /*
+   * The look: a desk instrument in the spirit of Dieter Rams' Braun calculators and radios.
+   * A warm grey body, a display window you type into, one round yellow key, preset buttons,
+   * and every run printed on a paper tape like an adding machine's, step by step.
+   */
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap;
+    src: url(fonts/hanken-grotesk-latin-wght-normal.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap;
+    src: url(fonts/hanken-grotesk-latin-ext-wght-normal.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap;
+    src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap;
+    src: url(fonts/ibm-plex-mono-latin-ext-400-normal.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-display: swap;
+    src: url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-display: swap;
+    src: url(fonts/ibm-plex-mono-latin-ext-600-normal.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+
+  :root {
+    --body: #dcd9d1; --plate: #ebe9e3; --edge: #c6c2b7; --ink: #23221f; --muted: #6c685f;
+    --paper: #fbfaf4; --paper-ink: #23221f; --paper-muted: #77736a; --paper-line: #cfcabd;
+    --lcd: #c4c9b6; --lcd-ink: #1d2118; --lcd-shade: rgb(0 0 0 / .18);
+    --key: #f2b417; --key-edge: #b98500; --key-ink: #2a2105;
+    --dark-key: #34322e; --dark-key-edge: #191816; --dark-key-ink: #efece4;
+    --led: #3c9f55; --bad: #c2361b; --warn: #9a5f06;
+    --kw: #23221f; --str: #9b4a14; --num: #2c5c9c;
+    --sans: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      /* the dark version is the brown-black body Braun used for its pocket calculators */
+      --body: #1b1a18; --plate: #262522; --edge: #3a3833; --ink: #e8e4da; --muted: #a29d91;
+      --paper: #e6e1d3; --paper-ink: #24231f; --paper-muted: #6b675d; --paper-line: #bfb9aa;
+      --lcd: #9ea692; --lcd-ink: #151912; --lcd-shade: rgb(0 0 0 / .35);
+      --dark-key: #4a4741; --dark-key-edge: #0e0d0c;
+      --led: #5fd17c;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--body); color: var(--ink); font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  pre, code, textarea, .mono { font-variant-ligatures: none; }
+
+  /* ---- the top plate */
+  header { display: flex; align-items: center; gap: 18px; max-width: 1240px; margin: 0 auto; padding: 22px 24px 6px; }
+  header h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+  header .sub { color: var(--muted); font-size: 14px; }
+  .engraved { font: 600 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  header .status { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+  .led { display: inline-flex; align-items: center; gap: 7px; }
+  .led::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--led); box-shadow: 0 0 0 2px color-mix(in srgb, var(--led) 25%, transparent), 0 0 8px var(--led); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; max-width: 1240px; margin: 0 auto; padding: 16px 24px 48px; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---- the instrument */
+  .plate { background: var(--plate); border-radius: 14px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 1px 0 var(--edge), 0 10px 24px -16px rgb(0 0 0 / .35); }
+  @media (prefers-color-scheme: dark) { .plate { box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 1px 0 #000, 0 10px 24px -16px #000; } }
+  form.ask { padding: 18px 20px 20px; }
+  form.ask label { display: block; margin-bottom: 10px; }
+  .row { display: flex; gap: 18px; align-items: center; }
+  .display { flex: 1; position: relative; border-radius: 8px; padding: 3px; background: linear-gradient(#9b978d, #d9d6ce); }
+  @media (prefers-color-scheme: dark) { .display { background: linear-gradient(#0a0a09, #3b3934); } }
+  textarea { width: 100%; resize: vertical; color: inherit; font: inherit; }
+  .display textarea { display: block; min-height: 66px; border: 0; border-radius: 6px; padding: 12px 14px; background: var(--lcd); color: var(--lcd-ink);
+    font: 17px/1.45 var(--mono); box-shadow: inset 0 3px 6px var(--lcd-shade); }
+  .display textarea::placeholder { color: color-mix(in srgb, var(--lcd-ink) 45%, transparent); }
+  .display textarea:focus-visible { outline: none; box-shadow: inset 0 3px 6px var(--lcd-shade), 0 0 0 2px var(--ink); }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  button:disabled { cursor: progress; }
+  /* the one round key */
+  .key { flex: none; width: 76px; height: 76px; border-radius: 50%; border: 0; background: radial-gradient(circle at 50% 38%, #ffd35a, var(--key) 62%);
+    color: var(--key-ink); font-weight: 750; font-size: 17px; letter-spacing: -.01em;
+    box-shadow: 0 3px 0 var(--key-edge), 0 6px 14px -4px rgb(0 0 0 / .4); transition: transform .06s, box-shadow .06s; }
+  .key:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-edge), 0 2px 6px -2px rgb(0 0 0 / .4); }
+  .key:disabled { filter: saturate(.4) brightness(.92); }
+  .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 18px; }
+  .preset { display: flex; gap: 10px; align-items: baseline; text-align: left; padding: 9px 12px 10px; border: 0; border-radius: 7px; background: var(--paper);
+    box-shadow: 0 2px 0 var(--edge), inset 0 1px 0 #fff; font-size: 13.5px; line-height: 1.35; transition: transform .06s, box-shadow .06s; }
+  @media (prefers-color-scheme: dark) { .preset { background: #34322d; color: var(--ink); box-shadow: 0 2px 0 #0d0c0b, inset 0 1px 0 rgb(255 255 255 / .06); } }
+  .preset:active { transform: translateY(2px); box-shadow: 0 0 0 var(--edge); }
+  .preset .n { font: 600 11px/1.5 var(--mono); color: var(--muted); }
+  .dark-key { padding: 7px 18px; border: 0; border-radius: 7px; background: var(--dark-key); color: var(--dark-key-ink); font-weight: 650; font-size: 13.5px;
+    box-shadow: 0 2px 0 var(--dark-key-edge); }
+  .dark-key:active { transform: translateY(2px); box-shadow: none; }
+
+  /* ---- the tape */
+  .runs { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; margin-top: 34px; }
+  .tape { position: relative; width: min(680px, 100%); padding: 22px 26px 24px; background: var(--paper); color: var(--paper-ink);
+    font: 13px/1.55 var(--mono); filter: drop-shadow(0 6px 8px rgb(0 0 0 / .14)); }
+  /* torn edges: a row of small triangles, masked so they take the paper's colour in both themes */
+  .tape::before, .tape::after { content: ""; position: absolute; left: 0; right: 0; height: 8px; background: var(--paper);
+    -webkit-mask: var(--teeth) repeat-x; mask: var(--teeth) repeat-x; }
+  .tape::before { top: -7px; --teeth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M0 8h14L7 0z'/%3E%3C/svg%3E"); }
+  .tape::after { bottom: -7px; --teeth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M0 0h14L7 8z'/%3E%3C/svg%3E"); }
+  .tape .head { display: flex; justify-content: space-between; color: var(--paper-muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  .tape h2 { margin: 10px 0 14px; font: 650 19px/1.3 var(--sans); letter-spacing: -.01em; }
+  .rule { border: 0; border-top: 1px dashed var(--paper-line); margin: 14px 0; }
+  .rule.double { border-top: 3px double var(--paper-ink); }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .steps li { counter-increment: step; padding: 4px 0 10px; }
+  .steps .line { display: flex; gap: 10px; align-items: baseline; }
+  .steps .line::before { content: counter(step, decimal-leading-zero); color: var(--paper-muted); }
+  .steps .what { flex: 0 1 auto; }
+  .steps .fill { flex: 1; min-width: 20px; border-bottom: 1px dotted var(--paper-line); transform: translateY(-4px); }
+  .steps .out { flex: none; text-align: right; font-weight: 600; max-width: 55%; }
+  .steps li.error .out { color: var(--warn); font-weight: 400; white-space: normal; }
+  .steps .tool { text-transform: uppercase; letter-spacing: .06em; font-size: 11.5px; }
+  .thinking { color: var(--paper-muted); }
+  .thinking::after { content: "▌"; margin-left: 4px; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .thinking::after { animation: none; } }
+  pre.sql { margin: 6px 0 0 28px; padding: 2px 0 2px 12px; border-left: 2px solid var(--paper-line); overflow-x: auto; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; }
+  .kw { color: var(--kw); font-weight: 600; } .str { color: var(--str); } .num { color: var(--num); }
+  .verdict { display: inline-block; margin-bottom: 8px; padding: 2px 8px; background: var(--paper-ink); color: var(--paper); font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  .verdict.not_in_data, .verdict.not_allowed { background: transparent; color: var(--paper-ink); outline: 1.5px solid var(--paper-ink); outline-offset: -1.5px; }
+  .verdict.gave_up, .verdict.error { background: var(--bad); }
+  .answer-text { margin: 0 0 8px; font: 17px/1.5 var(--sans); }
+  .caveats { color: var(--paper-muted); }
+  .caveats b { color: var(--paper-ink); font-weight: 600; }
+  .answer-sql { margin-left: 0; }
+  .same-sql { margin-top: 10px; color: var(--paper-muted); }
+  .table-wrap { overflow-x: auto; margin-top: 12px; }
+  table { border-collapse: collapse; font: 12.5px/1.4 var(--mono); min-width: 40%; }
+  th, td { text-align: left; padding: 4px 18px 4px 0; border-bottom: 1px dotted var(--paper-line); white-space: nowrap; }
+  th { font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; border-bottom: 1px solid var(--paper-ink); }
+  th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.null { color: var(--paper-muted); }
+  .check { margin-top: 14px; display: flex; gap: 8px; align-items: baseline; }
+  .check .icon { font-weight: 600; }
+  .check.good .icon { color: var(--led); } .check.meh .icon { color: var(--warn); } .check.bad .icon { color: var(--bad); }
+  @media (prefers-color-scheme: dark) { .check.good .icon { color: #23803c; } }
+  .meta { margin-top: 6px; color: var(--paper-muted); font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; }
+
+  /* ---- the side panels */
+  aside { display: flex; flex-direction: column; gap: 22px; }
+  aside section { padding: 16px 18px 18px; }
+  aside h3 { margin: 0 0 10px; }
+  details.table { border-top: 1px solid var(--edge); padding: 6px 0; }
+  details.table:first-child { border-top: 0; }
+  details.table summary { cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; font: 600 13px/1.6 var(--mono); }
+  details.table summary span { font: 12.5px var(--sans); color: var(--muted); }
+  details.table ul { list-style: none; margin: 4px 0 4px; padding: 0 0 0 4px; font-size: 13px; }
+  details.table li { display: flex; gap: 8px; padding: 1px 0; }
+  details.table li code { font-family: var(--mono); font-size: 12.5px; }
+  details.table li .type { color: var(--muted); font-size: 12px; }
+  details.table li .ref { margin-left: auto; font: 12px var(--mono); color: var(--muted); }
+  .console .display textarea { min-height: 84px; font-size: 13px; }
+  .console .row { margin-top: 12px; justify-content: space-between; }
+  .console .hint { font-size: 12.5px; color: var(--muted); }
+  .console .result { margin-top: 12px; }
+  .console .result:not(:empty) { padding: 12px 14px; background: var(--paper); color: var(--paper-ink); border-radius: 4px; font: 12.5px/1.5 var(--mono); }
+  .console .refused { color: var(--bad); font-weight: 600; }
+  .console .failed { color: var(--warn); }
+  .console .meta { margin-top: 8px; }
+
+  @media (max-width: 640px) {
+    header { flex-wrap: wrap; padding: 16px 16px 4px; gap: 8px 14px; }
+    header .sub { flex-basis: 100%; order: 3; }
+    header .status { gap: 12px; }
+    header #model { display: none; }
+    .layout { padding: 12px 16px 40px; gap: 22px; }
+    form.ask { padding: 14px; }
+    .row { gap: 12px; }
+    .key { width: 64px; height: 64px; font-size: 15px; }
+    .presets { grid-template-columns: 1fr; }
+    .tape { padding: 18px 16px 20px; }
+    .steps .line { flex-wrap: wrap; }
+    .steps .fill { display: none; }
+    .steps .out { max-width: none; flex-basis: 100%; text-align: left; padding-left: 26px; }
+    pre.sql { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>askdb</h1>
+  <span class="sub">Questions in plain language, answered with read-only SQL</span>
+  <span class="status">
+    <span class="engraved" id="model"></span>
+    <span class="engraved led">Read-only</span>
+  </span>
+</header>
+<div class="layout">
+  <main>
+    <form class="ask plate" id="ask">
+      <label for="question" class="engraved">Ask the <span id="dbname">database</span></label>
+      <div class="row">
+        <div class="display"><textarea id="question" rows="2" placeholder="Which depot has no drivers?" required></textarea></div>
+        <button type="submit" class="key" id="go">Ask</button>
+      </div>
+      <div class="presets" id="examples" role="group" aria-label="Example questions"></div>
+    </form>
+    <div class="runs" id="runs"></div>
+  </main>
+  <aside>
+    <section class="plate">
+      <h3 class="engraved">Tables</h3>
+      <div id="schema"></div>
+    </section>
+    <section class="plate console">
+      <h3 class="engraved">Run SQL yourself</h3>
+      <div class="display"><textarea id="sql" spellcheck="false" aria-label="SQL">DELETE FROM complaints</textarea></div>
+      <div class="row">
+        <span class="hint">Same guard the agent works behind.</span>
+        <button type="button" class="dark-key" id="runsql">Run</button>
+      </div>
+      <div class="result" id="sqlresult"></div>
+    </section>
+  </aside>
+</div>
+<script>
+const $ = (sel) => document.querySelector(sel);
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") el.className = v; else if (k === "html") el.innerHTML = v; else el.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c != null) el.append(c);
+  return el;
+}
+
+const KEYWORDS = new Set(("select from where join left inner outer on and or not group by order having limit as with case when then else end " +
+  "count sum avg min max round distinct is null in between like asc desc union all exists strftime date julianday cast coalesce over partition").split(" "));
+function highlight(sql) {
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return sql.replace(/('(?:[^']|'')*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]+)|([^'A-Za-z_\d]+)/g, (m, str, num, word, other) => {
+    if (str) return `<span class="str">${esc(str)}</span>`;
+    if (num) return `<span class="num">${num}</span>`;
+    if (word) return KEYWORDS.has(word.toLowerCase()) ? `<span class="kw">${esc(word)}</span>` : esc(word);
+    return esc(other);
+  });
+}
+const sqlBlock = (sql) => h("pre", { class: "sql", html: highlight(sql) });
+
+function table(result) {
+  const numeric = result.columns.map((_, i) => result.rows.length > 0 && result.rows.every(r => r[i] === null || typeof r[i] === "number"));
+  // JSON turns 21.0 into 21, so a column of percentages would mix 21 and 12.3: give each column one precision
+  const decimals = result.columns.map((_, i) => Math.min(4, Math.max(0, ...result.rows.map(r =>
+    typeof r[i] === "number" && !Number.isInteger(r[i]) ? String(r[i]).split(".")[1]?.length || 0 : 0))));
+  const fmt = (v, i) => typeof v === "number"
+    ? v.toLocaleString("en-US", { minimumFractionDigits: decimals[i], maximumFractionDigits: decimals[i] }) : String(v);
+  return h("div", { class: "table-wrap" }, h("table", {},
+    h("thead", {}, h("tr", {}, result.columns.map((c, i) => h("th", { class: numeric[i] ? "n" : "" }, c)))),
+    h("tbody", {}, result.rows.map(r => h("tr", {}, r.map((v, i) =>
+      v === null ? h("td", { class: "null" }, "NULL") : h("td", { class: numeric[i] ? "n" : "" }, fmt(v, i))))))));
+}
+
+function rowsSummary(output) {
+  try {
+    const data = JSON.parse(output);
+    if (data.row_count !== undefined) return `${data.row_count} row${data.row_count === 1 ? "" : "s"}`;
+    if (data.distinct_values !== undefined) return `${data.distinct_values} distinct values`;
+    if (data.columns && data.rows !== undefined) return `${data.columns.length} columns, ${data.rows.toLocaleString("en-US")} rows`;
+  } catch { /* not JSON: an error message */ }
+  return output;
+}
+
+// one printed line per step: what it did, dot leaders, and what came back, like a price on a receipt
+function stepItem(step) {
+  const li = h("li", { class: step.is_error ? "error" : "" });
+  const what = step.tool === "run_query"
+    ? h("span", { class: "what" }, step.input.purpose || "Query")
+    : h("span", { class: "what tool" }, `${step.tool.replace("_", " ")} ${Object.values(step.input).join(".")}`);
+  li.append(h("div", { class: "line" }, what, h("span", { class: "fill", "aria-hidden": "true" }),
+    h("span", { class: "out" }, rowsSummary(step.output))));
+  if (step.tool === "run_query") li.append(sqlBlock(step.input.sql));
+  return li;
+}
+
+const LABELS = { answer: "Answer", not_in_data: "Not in the data", not_allowed: "Not allowed", gave_up: "No answer", error: "Something went wrong" };
+
+function answerCard(a) {
+  const card = h("div", { class: `answer ${a.kind}` }, h("div", { class: `verdict ${a.kind}` }, LABELS[a.kind] || a.kind),
+    h("p", { class: "answer-text" }, a.text));
+  if (a.caveats) card.append(h("div", { class: "caveats" }, h("b", {}, "Assumed: "), a.caveats));
+  const out = [h("hr", { class: "rule double" }), card];
+  if (a.sql) {
+    // the final query is usually one of the steps; then the tape points to it instead of printing it twice
+    const same = (a.steps || []).findIndex(s => s.tool === "run_query" && s.input.sql.trim() === a.sql.trim());
+    if (same >= 0) out.push(h("div", { class: "same-sql" }, `SQL: as in step ${String(same + 1).padStart(2, "0")}`));
+    else { const block = sqlBlock(a.sql); block.classList.add("answer-sql"); out.push(block); }
+  }
+  if (a.result) out.push(table(a.result));
+  if (a.check) {
+    const kind = a.check.includes("same query") ? "good" : a.check.includes("doesn't run") ? "bad" : "meh";
+    const icon = { good: "✓", meh: "!", bad: "✕" }[kind];
+    out.push(h("hr", { class: "rule" }),
+      h("div", { class: `check ${kind}` }, h("span", { class: "icon", "aria-hidden": "true" }, icon), `Check: ${a.check}`));
+  }
+  const meta = [];
+  if (a.steps?.length) meta.push(`${a.steps.length} tool call${a.steps.length === 1 ? "" : "s"}`);
+  if (a.usage?.input_tokens) {
+    const u = a.usage, n = (x) => x.toLocaleString("en-US");
+    meta.push(`${n(u.input_tokens)} input tokens (${n(u.cache_read_input_tokens)} from cache)`, `${n(u.output_tokens)} output`);
+  }
+  if (meta.length) out.push(h("div", { class: "meta" }, meta.join(" · ")));
+  return out;
+}
+
+async function ask(question) {
+  const go = $("#go");
+  go.disabled = true;
+  const steps = h("ol", { class: "steps" });
+  const waiting = h("div", { class: "thinking" }, "Looking at the data");
+  const time = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const run = h("article", { class: "run tape" },
+    h("div", { class: "head" }, h("span", {}, $("#dbname").textContent), h("span", {}, time)),
+    h("h2", {}, question), h("hr", { class: "rule steps-rule" }), steps, waiting);
+  $("#runs").prepend(run);
+  try {
+    const res = await fetch("api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+    if (!res.ok) throw new Error(`The server said ${res.status}.`);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let nl;
+      while ((nl = buffer.indexOf("\n")) >= 0) {
+        const event = JSON.parse(buffer.slice(0, nl));
+        buffer = buffer.slice(nl + 1);
+        if (event.type === "step") steps.append(stepItem(event));
+        else if (event.type === "answer") { waiting.remove(); run.append(...answerCard(event)); }
+        else if (event.type === "error") { waiting.remove(); run.append(...answerCard({ kind: "error", text: event.message })); }
+      }
+    }
+  } catch (e) {
+    waiting.remove();
+    run.append(...answerCard({ kind: "error", text: e.message }));
+  } finally {
+    if (!steps.children.length) { steps.remove(); run.querySelector(".steps-rule")?.remove(); }
+    go.disabled = false;
+  }
+}
+
+$("#ask").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = $("#question").value.trim();
+  if (q) ask(q);
+});
+$("#question").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#ask").requestSubmit(); }
+});
+
+$("#runsql").addEventListener("click", async () => {
+  const box = $("#sqlresult");
+  box.replaceChildren();
+  const res = await fetch("api/query", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sql: $("#sql").value }) });
+  const data = await res.json();
+  if (!res.ok) {
+    box.append(data.refused ? h("div", { class: "refused" }, `Refused: ${data.error}`) : h("div", { class: "failed" }, `Error: ${data.error}`));
+    return;
+  }
+  box.append(table(data), h("div", { class: "meta" }, `${data.row_count} rows · ${data.ms} ms`));
+});
+
+fetch("api/schema").then(r => r.json()).then(info => {
+  $("#dbname").textContent = info.database;
+  $("#model").textContent = `${info.model} · ${info.effort} effort`;
+  for (const [i, q] of info.examples.entries()) {
+    const b = h("button", { type: "button", class: "preset" }, h("span", { class: "n", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")), q);
+    b.addEventListener("click", () => { $("#question").value = q; ask(q); });
+    $("#examples").append(b);
+  }
+  $("#schema").append(...info.tables.map(t => h("details", { class: "table" },
+    h("summary", {}, t.name, h("span", {}, `${t.rows.toLocaleString("en-US")} rows`)),
+    h("ul", {}, t.columns.map(c => h("li", {}, h("code", {}, c.name), h("span", { class: "type" }, c.type),
+      c.references ? h("span", { class: "ref" }, `→ ${c.references}`) : null))))));
+});
+</script>
+</body>
+</html>

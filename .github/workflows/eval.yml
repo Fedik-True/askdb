@@ -1,0 +1,33 @@
+# Runs the agent against the 22 eval questions. This calls the Claude API and costs money,
+# so it only runs by hand, and only when the repository has an ANTHROPIC_API_KEY secret.
+name: Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      effort:
+        description: Effort level
+        default: medium
+        type: choice
+        options: [low, medium, high]
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - run: askdb eval --effort ${{ inputs.effort }} -o eval-report.md
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: cat eval-report.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: eval-report.md
